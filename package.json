@@ -1,0 +1,7 @@
+{
+  "name": "sup-e2e-sandbox",
+  "private": true,
+  "scripts": {
+    "test": "node --test"
+  }
+}
