@@ -1,3 +1,4 @@
 export function addPair(a, b) {
-  return a - b;
+  return a + b;
 }
+
