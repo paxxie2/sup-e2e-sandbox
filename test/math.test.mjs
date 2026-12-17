@@ -34,3 +34,11 @@ test('clamp throws RangeError for reversed bounds', () => {
   assert.throws(() => clamp(5, 10, 0), RangeError);
   assert.throws(() => clamp(-5, -2, -10), RangeError);
 });
+
+test('clamp handles fractional bounds and infinite inputs', () => {
+  assert.equal(clamp(-1.5, -1.25, 2.75), -1.25);
+  assert.equal(clamp(0.125, -1.25, 2.75), 0.125);
+  assert.equal(clamp(3.5, -1.25, 2.75), 2.75);
+  assert.equal(clamp(-Infinity, -1.25, 2.75), -1.25);
+  assert.equal(clamp(Infinity, -1.25, 2.75), 2.75);
+});
