@@ -17,3 +17,18 @@ export function median(values) {
   const sum = low + high;
   return Number.isFinite(sum) ? sum / 2 : low / 2 + high / 2;
 }
+
+export function chunk(values, size) {
+  if (!Number.isInteger(size) || size <= 0) {
+    throw new RangeError('Chunk size must be a positive integer');
+  }
+  if (!Array.isArray(values)) {
+    throw new TypeError('Chunk values must be an array');
+  }
+
+  const result = [];
+  for (let i = 0; i < values.length; i += size) {
+    result.push(values.slice(i, i + size));
+  }
+  return result;
+}
