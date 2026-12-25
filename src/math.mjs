@@ -32,3 +32,19 @@ export function chunk(values, size) {
   }
   return result;
 }
+
+export function clamp(value, low, high) {
+  if (!Number.isFinite(value) || !Number.isFinite(low) || !Number.isFinite(high)) {
+    throw new RangeError('value, low, and high must be finite numbers');
+  }
+  if (low > high) {
+    throw new RangeError('low must be less than or equal to high');
+  }
+  if (value < low) {
+    return low;
+  }
+  if (value > high) {
+    return high;
+  }
+  return value;
+}
