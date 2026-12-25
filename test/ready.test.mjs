@@ -577,36 +577,40 @@ test('GET /ready returns 200 application/json with exact payload for origin-form
 
 test('GET /ready handles repeated, concurrent, keep-alive interleaved, and multi-instance requests consistently', async () => {
   const target1 = await openAppTarget(createApp());
-  const target2 = await openAppTarget(createApp());
   try {
-    const concurrent = await Promise.all(
-      Array.from({ length: 10 }, () => target1.request({ method: 'GET', path: '/ready' })),
-    );
-    for (const res of concurrent) {
-      assertReadyResponse(res, 'concurrent GET /ready');
+    const target2 = await openAppTarget(createApp());
+    try {
+      const concurrent = await Promise.all(
+        Array.from({ length: 10 }, () => target1.request({ method: 'GET', path: '/ready' })),
+      );
+      for (const res of concurrent) {
+        assertReadyResponse(res, 'concurrent GET /ready');
+      }
+
+      const sequence = await target1.keepAliveSequence([
+        { method: 'GET', path: '/ready' },
+        { method: 'GET', path: '/health' },
+        { method: 'POST', path: '/ready' },
+        { method: 'GET', path: '/ready' },
+      ]);
+      assertReadyResponse(sequence[0], 'keep-alive #1 GET /ready');
+      assert.equal(sequence[1].statusCode, 200);
+      assert.equal(sequence[1].headers['content-type'], 'application/json');
+      assert.equal(sequence[1].body, HEALTH_BODY);
+      assertNotFoundResponse(sequence[2], { label: 'keep-alive #3 POST /ready' });
+      assertReadyResponse(sequence[3], 'keep-alive #4 GET /ready');
+
+      const [r1, r2] = await Promise.all([
+        target1.request({ method: 'GET', path: '/ready' }),
+        target2.request({ method: 'POST', path: '/ready' }),
+      ]);
+      assertReadyResponse(r1, 'instance 1 GET /ready');
+      assertNotFoundResponse(r2, { label: 'instance 2 POST /ready' });
+    } finally {
+      await target2.close();
     }
-
-    const sequence = await target1.keepAliveSequence([
-      { method: 'GET', path: '/ready' },
-      { method: 'GET', path: '/health' },
-      { method: 'POST', path: '/ready' },
-      { method: 'GET', path: '/ready' },
-    ]);
-    assertReadyResponse(sequence[0], 'keep-alive #1 GET /ready');
-    assert.equal(sequence[1].statusCode, 200);
-    assert.equal(sequence[1].headers['content-type'], 'application/json');
-    assert.equal(sequence[1].body, HEALTH_BODY);
-    assertNotFoundResponse(sequence[2], { label: 'keep-alive #3 POST /ready' });
-    assertReadyResponse(sequence[3], 'keep-alive #4 GET /ready');
-
-    const [r1, r2] = await Promise.all([
-      target1.request({ method: 'GET', path: '/ready' }),
-      target2.request({ method: 'POST', path: '/ready' }),
-    ]);
-    assertReadyResponse(r1, 'instance 1 GET /ready');
-    assertNotFoundResponse(r2, { label: 'instance 2 POST /ready' });
   } finally {
-    await Promise.all([target1.close(), target2.close()]);
+    await target1.close();
   }
 });
 
