@@ -50,6 +50,28 @@ test('chunk handles extreme positive integer sizes and large arrays', () => {
   assert.deepEqual(byOne[9999], [9999]);
 });
 
+test('chunk works on arrays containing undefined values', () => {
+  const single = chunk([undefined], 1);
+  assert.deepEqual(single, [[undefined]]);
+  assert.equal(0 in single[0], true);
+  assert.equal(single[0][0], undefined);
+
+  const mixedInput = [1, undefined, 2, undefined, 3];
+  const mixed = chunk(mixedInput, 2);
+  assert.deepEqual(mixed, [[1, undefined], [2, undefined], [3]]);
+  assert.equal(1 in mixed[0], true);
+  assert.equal(mixed[0][1], undefined);
+  assert.equal(1 in mixed[1], true);
+  assert.equal(mixed[1][1], undefined);
+  assert.deepEqual(mixedInput, [1, undefined, 2, undefined, 3]);
+
+  const allUndefined = chunk([undefined, undefined, undefined], 2);
+  assert.deepEqual(allUndefined, [[undefined, undefined], [undefined]]);
+  assert.equal(0 in allUndefined[0], true);
+  assert.equal(1 in allUndefined[0], true);
+  assert.equal(0 in allUndefined[1], true);
+});
+
 test('chunk preserves repeated, falsy, special, nested, object, and sparse values', () => {
   assert.deepEqual(chunk([7, 7, 7, 7, 7], 2), [[7, 7], [7, 7], [7]]);
 
