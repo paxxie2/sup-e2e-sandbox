@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const HEALTH_BODY = '{"id":"sandbox","status":"ok"}';
+const READY_BODY = '{"id":"sandbox-ready","ready":"yes"}';
 const NOT_FOUND_BODY = '{"id":"sandbox","status":"not_found"}';
 const METHOD_NOT_ALLOWED_BODY = '{"id":"sandbox","status":"method_not_allowed"}';
 const BIND_HOST = '127.0.0.1';
@@ -65,6 +66,11 @@ function sendJson(res, statusCode, body, extraHeaders) {
 
 function handleRequest(req, res) {
   const pathname = extractPathname(req.url);
+
+  if (pathname === '/ready' && req.method === 'GET') {
+    sendJson(res, 200, READY_BODY);
+    return;
+  }
 
   if (pathname !== '/health') {
     sendJson(res, 404, NOT_FOUND_BODY);
