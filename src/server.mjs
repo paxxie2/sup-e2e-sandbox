@@ -7,6 +7,7 @@ const HEALTH_BODY = '{"id":"sandbox","status":"ok"}';
 const READY_BODY = '{"id":"sandbox-ready","ready":"yes"}';
 const INFO_BODY = '{"id":"sandbox-info","name":"sup-e2e-sandbox"}';
 const ABOUT_BODY = '{"id":"sandbox-about","kind":"practice"}';
+const STATUS_BODY = '{"id":"sandbox-status","state":"running"}';
 const NOT_FOUND_BODY = '{"id":"sandbox","status":"not_found"}';
 const METHOD_NOT_ALLOWED_BODY = '{"id":"sandbox","status":"method_not_allowed"}';
 const BIND_HOST = '127.0.0.1';
@@ -81,6 +82,11 @@ function handleRequest(req, res) {
 
   if (pathname === '/about' && req.method === 'GET') {
     sendJson(res, 200, ABOUT_BODY);
+    return;
+  }
+
+  if (pathname === '/status' && req.method === 'GET') {
+    sendJson(res, 200, STATUS_BODY);
     return;
   }
 
